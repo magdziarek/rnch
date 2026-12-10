@@ -1,0 +1,115 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { addEntry, getEntries, getProject } from '../api.js';
+
+export default function Project() {
+  const { id } = useParams();
+  const [project, setProject] = useState(undefined);
+  const [hayBales, setHayBales] = useState('');
+  const [mileage, setMileage] = useState('');
+  const [saving, setSaving] = useState(null); // 'hayBales' | 'mileage' | null
+  const [notice, setNotice] = useState('');
+  const [entries, setEntries] = useState([]);
+
+  useEffect(() => {
+    getProject(id).then(setProject);
+    getEntries(id).then(setEntries);
+  }, [id]);
+
+  const totals = entries.reduce(
+    (sum, e) => ({
+      hayBales: sum.hayBales + (e.hayBales ?? 0),
+      mileage: sum.mileage + (e.mileage ?? 0),
+    }),
+    { hayBales: 0, mileage: 0 }
+  );
+
+  async function handleAdd(field, value, reset) {
+    if (value === '') return;
+    setSaving(field);
+    const entry = await addEntry(id, { [field]: Number(value) });
+    setEntries((prev) => [...prev, entry]);
+    setSaving(null);
+    reset('');
+    setNotice(field === 'hayBales' ? 'Hay bales added.' : 'Mileage added.');
+  }
+
+  return (
+    <div className="page">
+      <header className="header">
+        <Link to="/" className="back" aria-label="Back">‹</Link>
+        <h1>{project?.name ?? (project === null ? 'Not found' : '')}</h1>
+      </header>
+
+      {project === null ? (
+        <main className="content">
+          <p className="empty">This project doesn't exist.</p>
+        </main>
+      ) : (
+        <main className="content form">
+          <div className="field">
+            <label htmlFor="hay-bales">Add hay bales</label>
+            <div className="input-row">
+              <input
+                id="hay-bales"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                step="1"
+                value={hayBales}
+                onChange={(e) => { setHayBales(e.target.value); setNotice(''); }}
+              />
+              <button
+                type="button"
+                className="button button-small"
+                disabled={hayBales === '' || saving !== null || !project}
+                onClick={() => handleAdd('hayBales', hayBales, setHayBales)}
+              >
+                {saving === 'hayBales' ? '…' : 'Add'}
+              </button>
+            </div>
+          </div>
+
+          <div className="field">
+            <label htmlFor="mileage">Add mileage</label>
+            <div className="input-row">
+              <input
+                id="mileage"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="any"
+                value={mileage}
+                onChange={(e) => { setMileage(e.target.value); setNotice(''); }}
+              />
+              <button
+                type="button"
+                className="button button-small"
+                disabled={mileage === '' || saving !== null || !project}
+                onClick={() => handleAdd('mileage', mileage, setMileage)}
+              >
+                {saving === 'mileage' ? '…' : 'Add'}
+              </button>
+            </div>
+          </div>
+
+          {notice && <p className="notice" role="status">{notice}</p>}
+
+          <section className="ledger" aria-label="Ledger">
+            <h2>Ledger</h2>
+            <dl>
+              <div>
+                <dt>Hay bales</dt>
+                <dd>{totals.hayBales}</dd>
+              </div>
+              <div>
+                <dt>Mileage</dt>
+                <dd>{Math.round(totals.mileage * 100) / 100}</dd>
+              </div>
+            </dl>
+          </section>
+        </main>
+      )}
+    </div>
+  );
+}
