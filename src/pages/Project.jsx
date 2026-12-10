@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { addEntry, getEntries, getProject } from '../api.js';
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { addEntry, getEntries, getProject } from "../api.js";
 
 export default function Project() {
   const { id } = useParams();
   const [project, setProject] = useState(undefined);
-  const [hayBales, setHayBales] = useState('');
-  const [mileage, setMileage] = useState('');
+  const [hayBales, setHayBales] = useState("");
+  const [mileage, setMileage] = useState("");
   const [saving, setSaving] = useState(null); // 'hayBales' | 'mileage' | null
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState("");
   const [entries, setEntries] = useState([]);
 
   useEffect(() => {
@@ -21,24 +21,47 @@ export default function Project() {
       hayBales: sum.hayBales + (e.hayBales ?? 0),
       mileage: sum.mileage + (e.mileage ?? 0),
     }),
-    { hayBales: 0, mileage: 0 }
+    { hayBales: 0, mileage: 0 },
   );
 
   async function handleAdd(field, value, reset) {
-    if (value === '') return;
+    if (value === "") return;
     setSaving(field);
     const entry = await addEntry(id, { [field]: Number(value) });
     setEntries((prev) => [...prev, entry]);
     setSaving(null);
-    reset('');
-    setNotice(field === 'hayBales' ? 'Hay bales added.' : 'Mileage added.');
+    reset("");
+    setNotice(field === "hayBales" ? "Hay bales added." : "Mileage added.");
+  }
+
+  function downloadReport() {
+    if (!project || entries.length === 0) return;
+
+    const headers = ["Date", "Hay Bales", "Mileage"];
+    const rows = entries.map((entry) => [
+      new Date(entry.timestamp).toLocaleDateString(),
+      entry.hayBales ?? "",
+      entry.mileage ?? "",
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map((cell) => `"${cell}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${project.name}-ledger-${new Date().toISOString().split("T")[0]}.csv`;
+    link.click();
   }
 
   return (
     <div className="page">
       <header className="header">
-        <Link to="/" className="back" aria-label="Back">‹</Link>
-        <h1>{project?.name ?? (project === null ? 'Not found' : '')}</h1>
+        <Link to="/" className="back" aria-label="Back">
+          ‹
+        </Link>
+        <h1>{project?.name ?? (project === null ? "Not found" : "")}</h1>
       </header>
 
       {project === null ? (
@@ -57,15 +80,18 @@ export default function Project() {
                 min="0"
                 step="1"
                 value={hayBales}
-                onChange={(e) => { setHayBales(e.target.value); setNotice(''); }}
+                onChange={(e) => {
+                  setHayBales(e.target.value);
+                  setNotice("");
+                }}
               />
               <button
                 type="button"
                 className="button button-small"
-                disabled={hayBales === '' || saving !== null || !project}
-                onClick={() => handleAdd('hayBales', hayBales, setHayBales)}
+                disabled={hayBales === "" || saving !== null || !project}
+                onClick={() => handleAdd("hayBales", hayBales, setHayBales)}
               >
-                {saving === 'hayBales' ? '…' : 'Add'}
+                {saving === "hayBales" ? "…" : "Add"}
               </button>
             </div>
           </div>
@@ -80,20 +106,27 @@ export default function Project() {
                 min="0"
                 step="any"
                 value={mileage}
-                onChange={(e) => { setMileage(e.target.value); setNotice(''); }}
+                onChange={(e) => {
+                  setMileage(e.target.value);
+                  setNotice("");
+                }}
               />
               <button
                 type="button"
                 className="button button-small"
-                disabled={mileage === '' || saving !== null || !project}
-                onClick={() => handleAdd('mileage', mileage, setMileage)}
+                disabled={mileage === "" || saving !== null || !project}
+                onClick={() => handleAdd("mileage", mileage, setMileage)}
               >
-                {saving === 'mileage' ? '…' : 'Add'}
+                {saving === "mileage" ? "…" : "Add"}
               </button>
             </div>
           </div>
 
-          {notice && <p className="notice" role="status">{notice}</p>}
+          {notice && (
+            <p className="notice" role="status">
+              {notice}
+            </p>
+          )}
 
           <section className="ledger" aria-label="Ledger">
             <h2>Ledger</h2>
@@ -108,6 +141,14 @@ export default function Project() {
               </div>
             </dl>
           </section>
+          <button
+            type="button"
+            className="button"
+            disabled={entries.length === 0}
+            onClick={downloadReport}
+          >
+            Download report
+          </button>
         </main>
       )}
     </div>
