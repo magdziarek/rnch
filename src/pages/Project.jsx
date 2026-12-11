@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { addEntry, getEntries, getProject } from "../api.js";
+import PaperPage from "../components/PaperPage.jsx";
 
 export default function Project() {
   const { id } = useParams();
@@ -39,7 +40,7 @@ export default function Project() {
 
     const headers = ["Date", "Hay Bales", "Mileage"];
     const rows = entries.map((entry) => [
-      new Date(entry.timestamp).toLocaleDateString(),
+      new Date(entry.createdAt).toLocaleDateString(),
       entry.hayBales ?? "",
       entry.mileage ?? "",
     ]);
@@ -56,8 +57,8 @@ export default function Project() {
   }
 
   return (
-    <div className="page">
-      <header className="header">
+    <PaperPage>
+      <header className="sheet-header">
         <Link to="/" className="back" aria-label="Back">
           ‹
         </Link>
@@ -65,11 +66,11 @@ export default function Project() {
       </header>
 
       {project === null ? (
-        <main className="content">
-          <p className="empty">This project doesn't exist.</p>
+        <main className="sheet-body">
+          <p className="calendar-empty">This project doesn't exist.</p>
         </main>
       ) : (
-        <main className="content form">
+        <main className="sheet-body">
           <div className="field">
             <label htmlFor="hay-bales">Add hay bales</label>
             <div className="input-row">
@@ -151,6 +152,6 @@ export default function Project() {
           </button>
         </main>
       )}
-    </div>
+    </PaperPage>
   );
 }
