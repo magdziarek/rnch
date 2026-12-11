@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { getProjects } from '../api.js';
 import PaperPage from '../components/PaperPage.jsx';
-
-const toInputValue = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+import HamburgerMenu from '../components/HamburgerMenu.jsx';
+import { parseDateKey, toDateKey } from '../dates.js';
 
 export default function Home() {
+  const [params] = useSearchParams();
   const [projects, setProjects] = useState(null);
-  const [date, setDate] = useState(() => new Date());
+  const [date, setDate] = useState(() => parseDateKey(params.get('date')) ?? new Date());
   const dateInput = useRef(null);
 
   useEffect(() => {
@@ -16,9 +16,8 @@ export default function Home() {
   }, []);
 
   function handleDateChange(e) {
-    if (!e.target.value) return;
-    const [y, m, d] = e.target.value.split('-').map(Number);
-    setDate(new Date(y, m - 1, d));
+    const next = parseDateKey(e.target.value);
+    if (next) setDate(next);
   }
 
   const weekday = date.toLocaleDateString('en-GB', { weekday: 'long' });
@@ -26,6 +25,7 @@ export default function Home() {
 
   return (
     <PaperPage footer={<Link to="/projects/new" className="button">Add project</Link>}>
+      <HamburgerMenu date={date} />
       <header className="calendar-date">
         <div className="calendar-picker">
           <p className="calendar-month">{monthYear}</p>
@@ -38,7 +38,7 @@ export default function Home() {
             type="date"
             className="calendar-picker-input"
             aria-label={`${date.toLocaleDateString('en-GB', { dateStyle: 'full' })}. Change date`}
-            value={toInputValue(date)}
+            value={toDateKey(date)}
             onChange={handleDateChange}
             onClick={() => dateInput.current?.showPicker?.()}
           />
