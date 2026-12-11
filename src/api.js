@@ -43,7 +43,7 @@ export async function createProject({ name, location }) {
   return project;
 }
 
-export async function addEntry(projectId, { hayBales, mileage }) {
+export async function addEntry(projectId, { hayBales, mileage, comment }) {
   await wait();
   const db = load();
   const entry = {
@@ -51,6 +51,7 @@ export async function addEntry(projectId, { hayBales, mileage }) {
     projectId,
     hayBales,
     mileage,
+    comment,
     createdAt: new Date().toISOString(),
   };
   db.entries.push(entry);

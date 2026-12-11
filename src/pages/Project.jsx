@@ -8,7 +8,8 @@ export default function Project() {
   const [project, setProject] = useState(undefined);
   const [hayBales, setHayBales] = useState("");
   const [mileage, setMileage] = useState("");
-  const [saving, setSaving] = useState(null); // 'hayBales' | 'mileage' | null
+  const [comment, setComment] = useState("");
+  const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [entries, setEntries] = useState([]);
 
@@ -25,35 +26,30 @@ export default function Project() {
     { hayBales: 0, mileage: 0 },
   );
 
-  async function handleAdd(field, value, reset) {
-    if (value === "") return;
-    setSaving(field);
-    const entry = await addEntry(id, { [field]: Number(value) });
+  const isEmpty = hayBales === "" && mileage === "" && comment.trim() === "";
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (isEmpty || saving) return;
+    setSaving(true);
+    const entry = await addEntry(id, {
+      hayBales: hayBales === "" ? undefined : Number(hayBales),
+      mileage: mileage === "" ? undefined : Number(mileage),
+      comment: comment.trim() || undefined,
+    });
     setEntries((prev) => [...prev, entry]);
-    setSaving(null);
-    reset("");
-    setNotice(field === "hayBales" ? "Hay bales added." : "Mileage added.");
+    setSaving(false);
+    setHayBales("");
+    setMileage("");
+    setComment("");
+    setNotice("Saved.");
   }
 
-  function downloadReport() {
-    if (!project || entries.length === 0) return;
-
-    const headers = ["Date", "Hay Bales", "Mileage"];
-    const rows = entries.map((entry) => [
-      new Date(entry.createdAt).toLocaleDateString(),
-      entry.hayBales ?? "",
-      entry.mileage ?? "",
-    ]);
-
-    const csv = [headers, ...rows]
-      .map((row) => row.map((cell) => `"${cell}"`).join(","))
-      .join("\n");
-
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = `${project.name}-ledger-${new Date().toISOString().split("T")[0]}.csv`;
-    link.click();
+  function edited(setter) {
+    return (e) => {
+      setter(e.target.value);
+      setNotice("");
+    };
   }
 
   return (
@@ -70,87 +66,57 @@ export default function Project() {
           <p className="calendar-empty">This project doesn't exist.</p>
         </main>
       ) : (
-        <main className="sheet-body">
+        <form className="sheet-body" id="add-entry" onSubmit={handleSubmit}>
           <div className="field">
-            <label htmlFor="hay-bales">Add hay bales</label>
-            <div className="input-row">
-              <input
-                id="hay-bales"
-                type="number"
-                inputMode="numeric"
-                min="0"
-                step="1"
-                value={hayBales}
-                onChange={(e) => {
-                  setHayBales(e.target.value);
-                  setNotice("");
-                }}
-              />
-              <button
-                type="button"
-                className="button button-small"
-                disabled={hayBales === "" || saving !== null || !project}
-                onClick={() => handleAdd("hayBales", hayBales, setHayBales)}
-              >
-                {saving === "hayBales" ? "…" : "Add"}
-              </button>
-            </div>
+            <label htmlFor="hay-bales">Hay bales</label>
+            <input
+              id="hay-bales"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              step="1"
+              value={hayBales}
+              onChange={edited(setHayBales)}
+            />
           </div>
 
           <div className="field">
-            <label htmlFor="mileage">Add mileage</label>
-            <div className="input-row">
-              <input
-                id="mileage"
-                type="number"
-                inputMode="decimal"
-                min="0"
-                step="any"
-                value={mileage}
-                onChange={(e) => {
-                  setMileage(e.target.value);
-                  setNotice("");
-                }}
-              />
-              <button
-                type="button"
-                className="button button-small"
-                disabled={mileage === "" || saving !== null || !project}
-                onClick={() => handleAdd("mileage", mileage, setMileage)}
-              >
-                {saving === "mileage" ? "…" : "Add"}
-              </button>
-            </div>
+            <label htmlFor="mileage">Mileage</label>
+            <input
+              id="mileage"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              value={mileage}
+              onChange={edited(setMileage)}
+            />
           </div>
+
+          <div className="field">
+            <label htmlFor="comment">Comment</label>
+            <textarea
+              id="comment"
+              rows={5}
+              value={comment}
+              onChange={edited(setComment)}
+            />
+          </div>
+          <button
+            type="submit"
+            form="add-entry"
+            className="button"
+            disabled={isEmpty || saving}
+          >
+            {saving ? "Saving…" : "Save"}
+          </button>
 
           {notice && (
             <p className="notice" role="status">
               {notice}
             </p>
           )}
-
-          <section className="ledger" aria-label="Ledger">
-            <h2>Ledger</h2>
-            <dl>
-              <div>
-                <dt>Hay bales</dt>
-                <dd>{totals.hayBales}</dd>
-              </div>
-              <div>
-                <dt>Mileage</dt>
-                <dd>{Math.round(totals.mileage * 100) / 100}</dd>
-              </div>
-            </dl>
-          </section>
-          <button
-            type="button"
-            className="button"
-            disabled={entries.length === 0}
-            onClick={downloadReport}
-          >
-            Download report
-          </button>
-        </main>
+        </form>
       )}
     </PaperPage>
   );

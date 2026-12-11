@@ -107,7 +107,8 @@ body {
   font-weight: 600;
 }
 
-.field input {
+.field input,
+.field textarea {
   font: inherit;
   font-weight: 400;
   font-size: 16px; /* prevents iOS zoom on focus */
@@ -118,7 +119,10 @@ body {
   color: var(--text);
 }
 
-.field input:focus {
+.field textarea { resize: vertical; }
+
+.field input:focus,
+.field textarea:focus {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
 }
@@ -288,7 +292,8 @@ body {
 
 .paper-page .button:disabled { box-shadow: none; }
 
-.paper-page .field input::placeholder { color: var(--ink-soft); opacity: 0.7; }
+.paper-page .field input::placeholder,
+.paper-page .field textarea::placeholder { color: var(--ink-soft); opacity: 0.7; }
 
 .paper-page .ledger { margin-top: 0; }
 
