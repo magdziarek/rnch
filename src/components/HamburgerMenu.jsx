@@ -10,7 +10,7 @@ export default function HamburgerMenu({ date = new Date() }) {
       label: "Calendar",
       onSelect: () => navigate(`/calendar?date=${toDateKey(date)}`),
     },
-    { label: "Configure task", onSelect: () => navigate("/projects/new") },
+    { label: "Configure task", onSelect: () => navigate("/tasks/new") },
     { label: "Log out" },
   ];
   const [open, setOpen] = useState(false);

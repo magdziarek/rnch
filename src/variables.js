@@ -6,11 +6,6 @@ export const PREDEFINED_VARIABLES = [
   { key: "comment", label: "Comment", type: "text" },
 ];
 
-// Tasks created before variables existed have none stored.
-export const LEGACY_VARIABLES = PREDEFINED_VARIABLES.filter((v) =>
-  ["hayBales", "mileage", "comment"].includes(v.key),
-);
-
 export function createVariable(label, type) {
   const slug = label
     .toLowerCase()

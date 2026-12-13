@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { addEntry, getTasks } from "../api.js";
+import { useNavigate } from "react-router-dom";
 import PaperPage from "../components/PaperPage.jsx";
 import HamburgerMenu from "../components/HamburgerMenu.jsx";
 import { parseDateKey, toDateKey } from "../dates.js";
-import { LEGACY_VARIABLES } from "../variables.js";
 
 export default function Home() {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [tasks, setTasks] = useState(null);
   const [taskId, setTaskId] = useState("");
   const [values, setValues] = useState({});
@@ -23,7 +24,7 @@ export default function Home() {
   }, []);
 
   const task = tasks?.find((t) => t.id === taskId);
-  const variables = task ? (task.variables ?? LEGACY_VARIABLES) : [];
+  const variables = task ? task.variables : [];
   const isEmpty = variables.every((v) => (values[v.key] ?? "").trim() === "");
 
   function handleDateChange(e) {
@@ -91,10 +92,20 @@ export default function Home() {
         <h2 className="calendar-heading">
           <label htmlFor="task-select">Tasks</label>
         </h2>
-        {tasks === null ? (
-          <p className="calendar-empty">Loading…</p>
-        ) : tasks.length === 0 ? (
-          <p className="calendar-empty">No tasks yet. Add your first one.</p>
+        {!tasks ? (
+          <>
+            <p className="calendar-empty">No tasks yet. Add your first one.</p>
+            <a
+              href="/task/new"
+              className="button"
+              onClick={(e) => {
+                e.preventDefault();
+                navigate("/tasks/new");
+              }}
+            >
+              Add task
+            </a>
+          </>
         ) : (
           <div className="calendar-select-wrap">
             <select

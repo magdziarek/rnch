@@ -6,7 +6,13 @@ const STORAGE_KEY = "rnch.mockdb";
 const DELAY_MS = 200;
 
 const seed = {
-  projects: [{ id: "grymsheden", name: "Grymsheden", location: "" }],
+  tasks: [
+    {
+      id: "winterfeed",
+      name: "winter feed",
+      variables: ["hay bales", "hours"],
+    },
+  ],
   entries: [],
 };
 
@@ -28,29 +34,29 @@ const wait = () => new Promise((resolve) => setTimeout(resolve, DELAY_MS));
 
 export async function getTasks() {
   await wait();
-  return load().projects;
+  return load().tasks;
 }
 
 export async function getTask(id) {
   await wait();
-  return load().projects.find((p) => p.id === id) ?? null;
+  return load().tasks.find((p) => p.id === id) ?? null;
 }
 
 export async function createTask({ name, group, variables }) {
   await wait();
   const db = load();
   const task = { id: crypto.randomUUID(), name, group, variables };
-  db.projects.push(task);
+  db.tasks.push(task);
   save(db);
   return task;
 }
 
-export async function addEntry(projectId, values, date) {
+export async function addEntry(taskId, values, date) {
   await wait();
   const db = load();
   const entry = {
     id: crypto.randomUUID(),
-    projectId,
+    taskId,
     values,
     date,
     createdAt: new Date().toISOString(),
@@ -60,7 +66,7 @@ export async function addEntry(projectId, values, date) {
   return entry;
 }
 
-export async function getEntries(projectId) {
+export async function getEntries(taskId) {
   await wait();
-  return load().entries.filter((e) => e.projectId === projectId);
+  return load().entries.filter((e) => e.taskId === taskId);
 }

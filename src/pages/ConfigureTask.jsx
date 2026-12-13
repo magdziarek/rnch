@@ -16,13 +16,13 @@ export default function ConfigureTask() {
   );
 
   useEffect(() => {
-    getTasks().then((projects) => {
+    getTasks().then((tasks) => {
       setTasks(
-        [...new Set(projects.map((p) => p.group?.trim()).filter(Boolean))].sort(
+        [...new Set(tasks.map((p) => p.group?.trim()).filter(Boolean))].sort(
           (a, b) => a.localeCompare(b),
         ),
       );
-      setVariableOptions(collectVariables(projects));
+      setVariableOptions(collectVariables(tasks));
     });
   }, []);
 
