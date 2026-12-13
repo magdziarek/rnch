@@ -2,17 +2,19 @@
 // real fetch() calls later won't change how the pages use them.
 // Data lives in localStorage so it survives page reloads.
 
-const STORAGE_KEY = 'rnch.mockdb';
+const STORAGE_KEY = "rnch.mockdb";
 const DELAY_MS = 200;
 
 const seed = {
-  projects: [{ id: 'grymsheden', name: 'Grymsheden', location: '' }],
+  projects: [{ id: "grymsheden", name: "Grymsheden", location: "" }],
   entries: [],
 };
 
 function load() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? structuredClone(seed);
+    return (
+      JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? structuredClone(seed)
+    );
   } catch {
     return structuredClone(seed);
   }
@@ -24,34 +26,33 @@ function save(db) {
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, DELAY_MS));
 
-export async function getProjects() {
+export async function getTasks() {
   await wait();
   return load().projects;
 }
 
-export async function getProject(id) {
+export async function getTask(id) {
   await wait();
   return load().projects.find((p) => p.id === id) ?? null;
 }
 
-export async function createProject({ name, location }) {
+export async function createTask({ name, group, variables }) {
   await wait();
   const db = load();
-  const project = { id: crypto.randomUUID(), name, location };
-  db.projects.push(project);
+  const task = { id: crypto.randomUUID(), name, group, variables };
+  db.projects.push(task);
   save(db);
-  return project;
+  return task;
 }
 
-export async function addEntry(projectId, { hayBales, mileage, comment }) {
+export async function addEntry(projectId, values, date) {
   await wait();
   const db = load();
   const entry = {
     id: crypto.randomUUID(),
     projectId,
-    hayBales,
-    mileage,
-    comment,
+    values,
+    date,
     createdAt: new Date().toISOString(),
   };
   db.entries.push(entry);
