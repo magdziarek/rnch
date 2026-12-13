@@ -6,6 +6,15 @@ export const PREDEFINED_VARIABLES = [
   { key: "comment", label: "Comment", type: "text" },
 ];
 
+export function buildValues(variables, raw) {
+  const values = {};
+  for (const v of variables) {
+    const text = (raw[v.key] ?? "").trim();
+    if (text !== "") values[v.key] = v.type === "number" ? Number(text) : text;
+  }
+  return values;
+}
+
 export function createVariable(label, type) {
   const slug = label
     .toLowerCase()

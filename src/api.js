@@ -55,6 +55,21 @@ export async function getEntries(taskId) {
   return load().entries.filter((e) => e.taskId === taskId);
 }
 
+export async function getEntry(id) {
+  await wait();
+  return load().entries.find((e) => e.id === id) ?? null;
+}
+
+export async function updateEntry(id, values) {
+  await wait();
+  const db = load();
+  const entry = db.entries.find((e) => e.id === id);
+  if (!entry) return null;
+  entry.values = values;
+  save(db);
+  return entry;
+}
+
 export async function getEntriesForDate(date) {
   await wait();
   return load().entries.filter((e) => e.date === date);

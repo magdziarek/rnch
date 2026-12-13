@@ -4,7 +4,9 @@ import { addEntry, getEntriesForDate, getTasks } from "../api.js";
 import { useNavigate } from "react-router-dom";
 import PaperPage from "../components/PaperPage.jsx";
 import HamburgerMenu from "../components/HamburgerMenu.jsx";
+import VariableFields from "../components/VariableFields.jsx";
 import { parseDateKey, toDateKey } from "../dates.js";
+import { buildValues } from "../variables.js";
 
 function describeEntry(entry, task) {
   return Object.entries(entry.values ?? {})
@@ -65,22 +67,15 @@ export default function Home() {
     setSaved(false);
   }
 
-  function edited(key) {
-    return (e) => {
-      setValues((prev) => ({ ...prev, [key]: e.target.value }));
-    };
+  function edited(key, value) {
+    setValues((prev) => ({ ...prev, [key]: value }));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
     if (!task || isEmpty || saving) return;
     setSaving(true);
-    const entry = {};
-    for (const v of variables) {
-      const raw = (values[v.key] ?? "").trim();
-      if (raw !== "") entry[v.key] = v.type === "number" ? Number(raw) : raw;
-    }
-    await addEntry(task.id, entry, dateKey);
+    await addEntry(task.id, buildValues(variables, values), dateKey);
     setEntries(await getEntriesForDate(dateKey));
     setSaving(false);
     setValues({});
@@ -136,7 +131,10 @@ export default function Home() {
                     <span className="todo-name">
                       {entryTask?.name ?? "Deleted task"}
                     </span>
-                    <span className="todo-details">
+                    <span
+                      className="todo-details"
+                      onClick={() => navigate(`/tasks/${entry.id}`)}
+                    >
                       {describeEntry(entry, entryTask)}
                     </span>
                   </span>
@@ -188,29 +186,11 @@ export default function Home() {
 
         {task && (
           <form className="task-form" onSubmit={handleSubmit}>
-            {variables.map((v) => (
-              <div className="field" key={v.key}>
-                <label htmlFor={`var-${v.key}`}>{v.label}</label>
-                {v.type === "text" ? (
-                  <textarea
-                    id={`var-${v.key}`}
-                    rows={5}
-                    value={values[v.key] ?? ""}
-                    onChange={edited(v.key)}
-                  />
-                ) : (
-                  <input
-                    id={`var-${v.key}`}
-                    type="number"
-                    inputMode="decimal"
-                    min="0"
-                    step="any"
-                    value={values[v.key] ?? ""}
-                    onChange={edited(v.key)}
-                  />
-                )}
-              </div>
-            ))}
+            <VariableFields
+              variables={variables}
+              values={values}
+              onChange={edited}
+            />
             <button
               type="submit"
               className="button"
