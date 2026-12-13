@@ -13,7 +13,7 @@ export default function Home() {
   const [taskId, setTaskId] = useState("");
   const [values, setValues] = useState({});
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [saved, setSaved] = useState(false);
   const [date, setDate] = useState(
     () => parseDateKey(params.get("date")) ?? new Date(),
   );
@@ -22,6 +22,12 @@ export default function Home() {
   useEffect(() => {
     getTasks().then(setTasks);
   }, []);
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 1500);
+    return () => clearTimeout(timer);
+  }, [saved]);
 
   const task = tasks?.find((t) => t.id === taskId);
   const variables = task ? task.variables : [];
@@ -35,13 +41,12 @@ export default function Home() {
   function handleTaskChange(e) {
     setTaskId(e.target.value);
     setValues({});
-    setNotice("");
+    setSaved(false);
   }
 
   function edited(key) {
     return (e) => {
       setValues((prev) => ({ ...prev, [key]: e.target.value }));
-      setNotice("");
     };
   }
 
@@ -57,7 +62,7 @@ export default function Home() {
     await addEntry(task.id, entry, toDateKey(date));
     setSaving(false);
     setValues({});
-    setNotice("Saved.");
+    setSaved(true);
   }
 
   const weekday = date.toLocaleDateString("en-GB", { weekday: "long" });
@@ -161,15 +166,17 @@ export default function Home() {
             >
               {saving ? "Saving…" : "Save"}
             </button>
-
-            {notice && (
-              <p className="notice" role="status">
-                {notice}
-              </p>
-            )}
           </form>
         )}
       </main>
+
+      {saved && (
+        <div className="saved-popup" role="status" aria-label="Saved">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </div>
+      )}
     </PaperPage>
   );
 }

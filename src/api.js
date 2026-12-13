@@ -5,34 +5,9 @@
 const STORAGE_KEY = "rnch.mockdb";
 const DELAY_MS = 200;
 
-const seed = {
-  tasks: [
-    {
-      id: "winterfeed",
-      name: "winter feed",
-      variables: ["hay bales", "hours"],
-    },
-  ],
-  entries: [],
-};
-
-function migrate(db) {
-  if (!db.tasks) db.tasks = db.projects ?? [];
-  delete db.projects;
-  db.entries = (db.entries ?? []).map(({ projectId, ...entry }) => ({
-    ...entry,
-    taskId: entry.taskId ?? projectId,
-  }));
-  return db;
-}
-
 function load() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    return stored ? migrate(stored) : structuredClone(seed);
-  } catch {
-    return structuredClone(seed);
-  }
+  const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  return stored || { tasks: [], entries: [] };
 }
 
 function save(db) {
