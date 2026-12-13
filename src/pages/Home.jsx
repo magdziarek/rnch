@@ -1,15 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { addEntry, getTasks } from "../api.js";
+import { addEntry, getEntriesForDate, getTasks } from "../api.js";
 import { useNavigate } from "react-router-dom";
 import PaperPage from "../components/PaperPage.jsx";
 import HamburgerMenu from "../components/HamburgerMenu.jsx";
 import { parseDateKey, toDateKey } from "../dates.js";
 
+function describeEntry(entry, task) {
+  return Object.entries(entry.values ?? {})
+    .map(([key, value]) => {
+      const label = task?.variables?.find((v) => v.key === key)?.label ?? key;
+      return `${label}: ${value}`;
+    })
+    .join(" · ");
+}
+
 export default function Home() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const [tasks, setTasks] = useState(null);
+  const [entries, setEntries] = useState([]);
   const [taskId, setTaskId] = useState("");
   const [values, setValues] = useState({});
   const [saving, setSaving] = useState(false);
@@ -18,10 +28,21 @@ export default function Home() {
     () => parseDateKey(params.get("date")) ?? new Date(),
   );
   const dateInput = useRef(null);
+  const dateKey = toDateKey(date);
 
   useEffect(() => {
     getTasks().then(setTasks);
   }, []);
+
+  useEffect(() => {
+    let stale = false;
+    getEntriesForDate(dateKey).then((list) => {
+      if (!stale) setEntries(list);
+    });
+    return () => {
+      stale = true;
+    };
+  }, [dateKey]);
 
   useEffect(() => {
     if (!saved) return;
@@ -59,7 +80,8 @@ export default function Home() {
       const raw = (values[v.key] ?? "").trim();
       if (raw !== "") entry[v.key] = v.type === "number" ? Number(raw) : raw;
     }
-    await addEntry(task.id, entry, toDateKey(date));
+    await addEntry(task.id, entry, dateKey);
+    setEntries(await getEntriesForDate(dateKey));
     setSaving(false);
     setValues({});
     setSaved(true);
@@ -86,7 +108,7 @@ export default function Home() {
             type="date"
             className="calendar-picker-input"
             aria-label={`${date.toLocaleDateString("en-GB", { dateStyle: "full" })}. Change date`}
-            value={toDateKey(date)}
+            value={dateKey}
             onChange={handleDateChange}
             onClick={() => dateInput.current?.showPicker?.()}
           />
@@ -94,7 +116,37 @@ export default function Home() {
       </header>
 
       <main className="calendar-body">
-        <h2 className="calendar-heading">
+        <h2 className="calendar-heading">Done this day</h2>
+        {entries.length === 0 ? (
+          <p className="todo-empty">Nothing logged yet.</p>
+        ) : (
+          <ul className="todo-list">
+            {entries.map((entry) => {
+              const entryTask = tasks?.find((t) => t.id === entry.taskId);
+              return (
+                <li key={entry.id} className="todo-item">
+                  <input
+                    type="checkbox"
+                    className="todo-check"
+                    checked
+                    disabled
+                    aria-label="Done"
+                  />
+                  <span className="todo-text">
+                    <span className="todo-name">
+                      {entryTask?.name ?? "Deleted task"}
+                    </span>
+                    <span className="todo-details">
+                      {describeEntry(entry, entryTask)}
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+
+        <h2 className="calendar-heading calendar-heading-spaced">
           <label htmlFor="task-select">Tasks</label>
         </h2>
         {!tasks ? (

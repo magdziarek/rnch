@@ -54,3 +54,8 @@ export async function getEntries(taskId) {
   await wait();
   return load().entries.filter((e) => e.taskId === taskId);
 }
+
+export async function getEntriesForDate(date) {
+  await wait();
+  return load().entries.filter((e) => e.date === date);
+}
