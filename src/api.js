@@ -16,11 +16,20 @@ const seed = {
   entries: [],
 };
 
+function migrate(db) {
+  if (!db.tasks) db.tasks = db.projects ?? [];
+  delete db.projects;
+  db.entries = (db.entries ?? []).map(({ projectId, ...entry }) => ({
+    ...entry,
+    taskId: entry.taskId ?? projectId,
+  }));
+  return db;
+}
+
 function load() {
   try {
-    return (
-      JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? structuredClone(seed)
-    );
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return stored ? migrate(stored) : structuredClone(seed);
   } catch {
     return structuredClone(seed);
   }
