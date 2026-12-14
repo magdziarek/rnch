@@ -20,7 +20,7 @@ function describeEntry(entry, task) {
 export default function Home() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const [tasks, setTasks] = useState(null);
+  const [tasks, setTasks] = useState([]);
   const [entries, setEntries] = useState([]);
   const [taskId, setTaskId] = useState("");
   const [values, setValues] = useState({});
@@ -147,7 +147,7 @@ export default function Home() {
         <h2 className="calendar-heading calendar-heading-spaced">
           <label htmlFor="task-select">Tasks</label>
         </h2>
-        {!tasks ? (
+        {!tasks.length ? (
           <>
             <p className="calendar-empty">No tasks yet. Add your first one.</p>
             <a

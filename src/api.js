@@ -2,7 +2,7 @@
 // real fetch() calls later won't change how the pages use them.
 // Data lives in localStorage so it survives page reloads.
 
-const STORAGE_KEY = "rnch.mockdb";
+const STORAGE_KEY = "rnch1.mockdb";
 const DELAY_MS = 200;
 
 function load() {
